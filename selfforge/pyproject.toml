@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "selfforge"
+version = "0.1.0"
+description = "Self-improving agent loop: telemetry, failure insights, environment synthesis, offloaded training, verified hot-swap"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+tinker = ["tinker>=0.40"]
+claude = ["anthropic>=1.0", "pydantic>=2"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+selfforge = "selfforge.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["selfforge*"]
+
+[tool.setuptools.package-data]
+selfforge = ["*.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,50 @@
+# selfforge configuration. Every key is optional; these are the defaults
+# unless a comment says otherwise.
+
+data_dir = ".selfforge"          # SQLite state, raw traces, downloaded weights
+
+[sandbox]
+backend = "docker"               # "docker" (isolated container) or "local" (host, dev only)
+image = "selfforge-sandbox:latest"
+trace = "all"                    # strace filter; "all" logs every syscall
+command_timeout = 60.0
+memory = "1g"
+pids_limit = 256
+network = "none"
+
+[insights]
+reasoner = "heuristic"           # "claude" uses a reasoning model (needs `anthropic` + credentials)
+model = "claude-opus-5-5"
+similarity_threshold = 0.55      # cosine similarity needed to join an existing cluster
+
+[envgen]
+tiers = [1, 2, 3, 4]             # 1 isolated, 2 contextual, 3 workflow, 4 system-wide
+variants_per_tier = 2
+
+[training]
+bridge = "tinker"                # "tinker" (needs `tinker` + TINKER_API_KEY) or "local"
+base_model = "Qwen/Qwen3-8B"
+lora_rank = 32
+iterations = 20
+group_size = 4                   # rollouts per environment per iteration
+learning_rate = 1e-5
+timeout = 21600.0
+
+[trigger]
+failure_threshold = 20           # run as soon as this many failures are unprocessed
+idle_window_start = 1            # otherwise run once per night, between these local hours,
+idle_window_end = 5              # when the machine is idle
+max_load_per_cpu = 0.5
+
+[verification]
+regression_sample = 20           # previously successful tasks replayed against the candidate
+trials = 1
+regression_tolerance = 0.0
+solve_threshold = 0.8
+min_improvement = 0.05
+
+[loop]
+max_attempts_per_cluster = 3     # then the cluster is abandoned
+cooldown_hours = 12.0            # doubles after each failed attempt
+max_reopens = 2
+max_clusters_per_cycle = 3
